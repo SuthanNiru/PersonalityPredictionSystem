@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personality Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .background-image {
+            background-image: url('/static/image/image.jpg'); /* Using your local static image */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        .overlay {
+            background-color: rgba(0, 0, 0, 0.4); /* Slightly lighter overlay for professionalism */
+        }
+    </style>
+</head>
+<body class="background-image text-white">
+    
+    
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-10 flex justify-end">
+        <div class="bg-white bg-opacity-90 text-gray-800 p-6 rounded-lg shadow-lg max-w-xl overlay">
+            <h2 class="text-3xl font-bold text-blue-700 mb-6 text-center">Are You an Introvert or Extrovert?</h2>
+            <form id="predictForm" class="space-y-6">
+                <div>
+                    <label for="timeAlone" class="block text-sm font-medium text-gray-700">Time Spent Alone (hours/day)</label>
+                    <input type="number" id="timeAlone" name="timeAlone" step="0.1" required class="mt-1 block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" min="0" max="24">
+                </div>
+                <div>
+                    <label for="socialEvents" class="block text-sm font-medium text-gray-700">Social Event Attendance (per week)</label>
+                    <input type="number" id="socialEvents" name="socialEvents" step="0.1" required class="mt-1 block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" min="0" max="20">
+                </div>
+                <div>
+                    <label for="goingOutside" class="block text-sm font-medium text-gray-700">Going Outside (times/week)</label>
+                    <input type="number" id="goingOutside" name="goingOutside" step="0.1" required class="mt-1 block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" min="0" max="20">
+                </div>
+                <div>
+                    <label for="friendsCircle" class="block text-sm font-medium text-gray-700">Friends Circle Size</label>
+                    <input type="number" id="friendsCircle" name="friendsCircle" step="0.1" required class="mt-1 block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" min="0" max="50">
+                </div>
+                <div>
+                    <label for="postFreq" class="block text-sm font-medium text-gray-700">Post Frequency (per week)</label>
+                    <input type="number" id="postFreq" name="postFreq" step="0.1" required class="mt-1 block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" min="0" max="20">
+                </div>
+                <div>
+                    <label for="stageFear" class="block text-sm font-medium text-gray-700">Do you have stage fear?</label>
+                    <select id="stageFear" name="stageFear" required class="mt-1 block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">Select</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="drained" class="block text-sm font-medium text-gray-700">Do you feel drained after socializing?</label>
+                    <select id="drained" name="drained" required class="mt-1 block w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">Select</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white p-3 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300">Predict Personality</button>
+            </form>
+            <div id="result" class="mt-6 text-center text-xl font-semibold text-blue-700"></div>
+        </div>
+    </main>
+
+    
+
+    <script>
+        // Connect to backend API
+        document.getElementById('predictForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Get form values
+            const timeAlone = document.getElementById('timeAlone').value;
+            const socialEvents = document.getElementById('socialEvents').value;
+            const goingOutside = document.getElementById('goingOutside').value;
+            const friendsCircle = document.getElementById('friendsCircle').value;
+            const postFreq = document.getElementById('postFreq').value;
+            const stageFear = document.getElementById('stageFear').value;
+            const drained = document.getElementById('drained').value;
+
+            // Validation
+            if (timeAlone < 0 || timeAlone > 24) {
+                alert('Time Spent Alone must be between 0 and 24 hours.');
+                return;
+            }
+            if (socialEvents < 0 || socialEvents > 20) {
+                alert('Social Event Attendance must be between 0 and 20 per week.');
+                return;
+            }
+            if (goingOutside < 0 || goingOutside > 20) {
+                alert('Going Outside must be between 0 and 20 times per week.');
+                return;
+            }
+            if (friendsCircle < 0 || friendsCircle > 50) {
+                alert('Friends Circle Size must be between 0 and 50.');
+                return;
+            }
+            if (postFreq < 0 || postFreq > 20) {
+                alert('Post Frequency must be between 0 and 20 per week.');
+                return;
+            }
+            if (stageFear === '') {
+                alert('Please select whether you have stage fear.');
+                return;
+            }
+            if (drained === '') {
+                alert('Please select whether you feel drained after socializing.');
+                return;
+            }
+
+            // Show loading state
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerText = 'Processing your data...';
+            resultDiv.className = 'mt-6 text-center text-xl font-semibold text-blue-500';
+
+            // Send data to backend
+            fetch('/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    'Time_spent_Alone': timeAlone,
+                    'Social_event_attendance': socialEvents,
+                    'Going_outside': goingOutside,
+                    'Friends_circle_size': friendsCircle,
+                    'Post_frequency': postFreq,
+                    'Stage_fear': stageFear === 'Yes' ? 1 : 0,
+                    'Drained_after_socializing': drained === 'Yes' ? 1 : 0
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    resultDiv.innerText = 'Error: ' + data.error;
+                    resultDiv.className = 'mt-6 text-center text-xl font-semibold text-red-600';
+                } else {
+                    const personality = data.personality;
+                    const emojiClass = personality === 'Extrovert' ? '🎉' : '🧘';
+                    resultDiv.innerHTML = `${emojiClass} <br/> Personality: <strong>${personality}</strong>`;
+                    resultDiv.className = personality === 'Extrovert' 
+                        ? 'mt-6 text-center text-xl font-semibold text-green-600' 
+                        : 'mt-6 text-center text-xl font-semibold text-purple-600';
+                }
+            })
+            .catch(error => {
+                resultDiv.innerText = 'Error: ' + error;
+                resultDiv.className = 'mt-6 text-center text-xl font-semibold text-red-600';
+                console.error('Error:', error);
+            });
+        });
+    </script>
+</body>
+</html>
